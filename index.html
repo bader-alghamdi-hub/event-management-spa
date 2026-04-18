@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>EventHub | Event Management SPA</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+        body {
+            background: linear-gradient(145deg, #eef2f9 0%, #e0e8f2 100%);
+            min-height: 100vh;
+            padding: 30px 24px;
+        }
+        .spa-wrapper {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 2rem;
+            box-shadow: 0 30px 55px -20px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        .main-header {
+            background: #0f172a;
+            padding: 1.2rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            color: white;
+        }
+        .brand h1 {
+            font-weight: 700;
+            font-size: 1.8rem;
+            letter-spacing: -0.5px;
+        }
+        .brand span {
+            font-weight: 400;
+            font-size: 0.8rem;
+            opacity: 0.8;
+        }
+        .team-badge {
+            background: #1e293b;
+            padding: 0.4rem 1.2rem;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        .nav-menu {
+            display: flex;
+            background: #fefefe;
+            border-bottom: 1px solid #e2edf2;
+            padding: 0 2rem;
+            gap: 0.25rem;
+        }
+        .nav-link {
+            padding: 1rem 2rem;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-bottom: 3px solid transparent;
+            color: #334155;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .nav-link i {
+            font-size: 1.1rem;
+        }
+        .nav-link.active {
+            color: #2563eb;
+            border-bottom-color: #2563eb;
+            background: #f8fafc;
+        }
+        .nav-link:hover:not(.active) {
+            color: #0f172a;
+            background: #f1f5f9;
+            border-bottom-color: #cbd5e1;
+        }
+        .page {
+            display: none;
+            padding: 2rem 2rem 2.5rem 2rem;
+            animation: fade 0.25s ease;
+        }
+        .active-page {
+            display: block;
+        }
+        @keyframes fade {
+            from { opacity: 0; transform: translateY(8px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+        .stats-grid {
+            display: flex;
+            gap: 1.8rem;
+            flex-wrap: wrap;
+            margin-bottom: 2.5rem;
+        }
+        .stat-card {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.02), 0 2px 6px rgba(0,0,0,0.05);
+            flex: 1;
+            min-width: 180px;
+            border: 1px solid #eef2ff;
+        }
+        .stat-card h3 {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #4b5563;
+            margin-bottom: 0.6rem;
+        }
+        .stat-number {
+            font-size: 2.4rem;
+            font-weight: 800;
+            color: #1e293b;
+        }
+        .event-table, .report-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 1.2rem;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .event-table th, .report-table th {
+            text-align: left;
+            padding: 1rem 1rem;
+            background: #f8fafc;
+            font-weight: 600;
+            color: #1f2937;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .event-table td, .report-table td {
+            padding: 1rem 1rem;
+            border-bottom: 1px solid #f0f2f5;
+            vertical-align: middle;
+        }
+        .badge-status {
+            background: #dbeafe;
+            color: #1e40af;
+            padding: 0.25rem 0.8rem;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+        .btn-icon {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.1rem;
+            margin: 0 5px;
+            transition: 0.1s;
+            color: #4b5563;
+        }
+        .btn-icon.edit:hover { color: #2563eb; }
+        .btn-icon.delete:hover { color: #dc2626; }
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        .btn-primary {
+            background: #2563eb;
+            border: none;
+            padding: 0.6rem 1.4rem;
+            border-radius: 2rem;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #cbd5e1;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.8rem;
+            gap: 1rem;
+        }
+        .search-input {
+            padding: 0.6rem 1rem;
+            border-radius: 2rem;
+            border: 1px solid #cbd5e1;
+            width: 260px;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-card {
+            background: white;
+            max-width: 500px;
+            width: 90%;
+            border-radius: 1.5rem;
+            padding: 1.8rem;
+        }
+        .modal-card input, .modal-card select {
+            width: 100%;
+            padding: 0.7rem;
+            margin: 0.8rem 0;
+            border-radius: 1rem;
+            border: 1px solid #ccc;
+        }
+        .flex-btns {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 1.2rem;
+        }
+        .toast-msg {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            background: #1f2937;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            z-index: 1100;
+        }
+        @media (max-width: 700px) {
+            body { padding: 16px; }
+            .nav-link { padding: 0.8rem 1rem; font-size: 0.85rem; }
+            .page { padding: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="spa-wrapper">
+    <div class="main-header">
+        <div class="brand">
+            <h1>🎉 EventHub <span>| Event Management System</span></h1>
+        </div>
+        <div class="team-badge"><i class="fas fa-users"></i> Group 2 | CS 382</div>
+    </div>
+
+    <div class="nav-menu">
+        <div class="nav-link active" data-page="dashboard"><i class="fas fa-tachometer-alt"></i> Dashboard</div>
+        <div class="nav-link" data-page="events"><i class="fas fa-calendar-alt"></i> Events (CRUD)</div>
+        <div class="nav-link" data-page="reports"><i class="fas fa-chart-line"></i> Reports</div>
+    </div>
+
+    <div id="dashboard-page" class="page active-page">
+        <h2 style="margin-bottom: 1.5rem;"><i class="fas fa-chart-pie"></i> Overview & Summary</h2>
+        <div class="stats-grid" id="stats-container">
+            <div class="stat-card"><h3>📅 Total Events</h3><div class="stat-number" id="total-events">0</div></div>
+            <div class="stat-card"><h3>🎟️ Upcoming Events</h3><div class="stat-number" id="upcoming-events">0</div></div>
+            <div class="stat-card"><h3>✅ Completed</h3><div class="stat-number" id="completed-events">0</div></div>
+            <div class="stat-card"><h3>🏷️ Total Capacity</h3><div class="stat-number" id="total-capacity">0</div></div>
+        </div>
+        <div style="background:#f9f9fb; border-radius: 1.5rem; padding: 1.2rem; margin-top: 1rem;">
+            <h4><i class="fas fa-list-ul"></i> Recent Events (upcoming 3)</h4>
+            <table class="event-table" id="recent-table">
+                <thead><tr><th>Event</th><th>Date</th><th>Status</th><th>Capacity</th></tr></thead>
+                <tbody id="recent-tbody"><tr><td colspan="4">Loading...</td></tr></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="events-page" class="page">
+        <div class="filter-bar">
+            <div><button class="btn-primary" id="openAddEventModal"><i class="fas fa-plus"></i> Add New Event</button></div>
+            <div><input type="text" id="searchEvents" class="search-input" placeholder="🔍 Search by name or location..."></div>
+        </div>
+        <div style="overflow-x: auto;">
+            <table class="event-table" id="events-table">
+                <thead>
+                    <tr><th>ID</th><th>Event Name</th><th>Date</th><th>Location</th><th>Capacity</th><th>Status</th><th style="width:100px">Actions</th></tr>
+                </thead>
+                <tbody id="events-tbody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="reports-page" class="page">
+        <h3><i class="fas fa-chart-simple"></i> Event Analytics & Reports</h3>
+        <div class="stats-grid" style="margin-top: 1.5rem;">
+            <div class="stat-card"><h3>📊 Total Events</h3><div class="stat-number" id="report-total-events">0</div></div>
+            <div class="stat-card"><h3>✅ Completion Rate</h3><div class="stat-number" id="completion-rate">0%</div></div>
+            <div class="stat-card"><h3>📈 Avg. Capacity</h3><div class="stat-number" id="avg-capacity">0</div></div>
+            <div class="stat-card"><h3>📍 Unique Locations</h3><div class="stat-number" id="unique-locations">0</div></div>
+        </div>
+        <h4 style="margin: 2rem 0 1rem 0;"><i class="fas fa-building"></i> Events by Location</h4>
+        <table class="report-table" id="location-breakdown">
+            <thead><tr><th>Location</th><th>Event Count</th><th>Total Capacity</th></tr></thead>
+            <tbody id="location-tbody"></tbody>
+        </table>
+    </div>
+</div>
+
+<div id="eventModal" class="modal">
+    <div class="modal-card">
+        <h3 id="modalTitle">Add Event</h3>
+        <input type="hidden" id="eventId">
+        <input type="text" id="eventName" placeholder="Event Name" required>
+        <input type="date" id="eventDate" required>
+        <input type="text" id="eventLocation" placeholder="Location">
+        <input type="number" id="eventCapacity" placeholder="Capacity">
+        <select id="eventStatus">
+            <option value="Upcoming">Upcoming</option>
+            <option value="Ongoing">Ongoing</option>
+            <option value="Completed">Completed</option>
+        </select>
+        <div class="flex-btns">
+            <button class="btn-outline" id="closeModalBtn">Cancel</button>
+            <button class="btn-primary" id="saveEventBtn">Save</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let eventsData = [];
+    let currentEditId = null;
+
+    function showToast(msg) {
+        let toast = $('<div class="toast-msg">' + msg + '</div>');
+        $('body').append(toast);
+        setTimeout(() => toast.fadeOut(300, function() { $(this).remove(); }), 2000);
+    }
+
+    function loadInitialData() {
+        $.ajax({
+            url: 'events_data.json',
+            dataType: 'json',
+            success: function(data) {
+                if(data && data.events && data.events.length) {
+                    eventsData = data.events;
+                } else {
+                    eventsData = getDefaultEvents();
+                }
+                localStorage.setItem('eventManagerData', JSON.stringify(eventsData));
+                renderAll();
+            },
+            error: function() {
+                let stored = localStorage.getItem('eventManagerData');
+                if(stored) {
+                    eventsData = JSON.parse(stored);
+                } else {
+                    eventsData = getDefaultEvents();
+                }
+                renderAll();
+            }
+        });
+    }
+
+    function getDefaultEvents() {
+        return [
+            { id: 1, name: "Tech Conference 2026", date: "2026-05-15", location: "Convention Hall", capacity: 350, status: "Upcoming" },
+            { id: 2, name: "AI Summit", date: "2026-06-10", location: "Innovation Hub", capacity: 200, status: "Upcoming" },
+            { id: 3, name: "Design Workshop", date: "2026-04-10", location: "Studio 5", capacity: 50, status: "Completed" },
+            { id: 4, name: "Startup Meetup", date: "2026-04-25", location: "Downtown Loft", capacity: 120, status: "Ongoing" },
+            { id: 5, name: "Charity Gala", date: "2026-07-01", location: "Grand Hotel", capacity: 400, status: "Upcoming" }
+        ];
+    }
+
+    function saveToLocal() {
+        localStorage.setItem('eventManagerData', JSON.stringify(eventsData));
+    }
+
+    function renderDashboard() {
+        let total = eventsData.length;
+        let upcoming = eventsData.filter(e => e.status === "Upcoming").length;
+        let completed = eventsData.filter(e => e.status === "Completed").length;
+        let totalCap = eventsData.reduce((sum, e) => sum + (parseInt(e.capacity) || 0), 0);
+        $('#total-events').text(total);
+        $('#upcoming-events').text(upcoming);
+        $('#completed-events').text(completed);
+        $('#total-capacity').text(totalCap);
+
+        let today = new Date().toISOString().slice(0,10);
+        let upcomingEvents = eventsData.filter(e => e.date >= today && e.status !== "Completed").sort((a,b)=>a.date.localeCompare(b.date)).slice(0,3);
+        let html = '';
+        upcomingEvents.forEach(ev => {
+            html += `<tr><td><strong>${ev.name}</strong></td><td>${ev.date}</td><td><span class="badge-status">${ev.status}</span></td><td>${ev.capacity}</td></tr>`;
+        });
+        if(upcomingEvents.length === 0) html = '<tr><td colspan="4">No upcoming events</td></tr>';
+        $('#recent-tbody').html(html);
+    }
+
+    function renderEventsTable(filter = '') {
+        let filtered = eventsData.filter(ev => ev.name.toLowerCase().includes(filter.toLowerCase()) || ev.location.toLowerCase().includes(filter.toLowerCase()));
+        let html = '';
+        filtered.forEach(ev => {
+            html += `<tr>
+                <td>${ev.id}</td>
+                <td>${ev.name}</td>
+                <td>${ev.date}</td>
+                <td>${ev.location}</td>
+                <td>${ev.capacity}</td>
+                <td><span class="badge-status">${ev.status}</span></td>
+                <td class="action-buttons">
+                    <button class="btn-icon edit" data-id="${ev.id}"><i class="fas fa-edit"></i></button>
+                    <button class="btn-icon delete" data-id="${ev.id}"><i class="fas fa-trash-alt"></i></button>
+                </td>
+            </tr>`;
+        });
+        if(filtered.length === 0) html = '<tr><td colspan="7">No events found</td></tr>';
+        $('#events-tbody').html(html);
+    }
+
+    function renderReports() {
+        let total = eventsData.length;
+        let completed = eventsData.filter(e => e.status === "Completed").length;
+        let completionRate = total === 0 ? 0 : Math.round((completed / total) * 100);
+        let totalCap = eventsData.reduce((sum, e) => sum + (parseInt(e.capacity) || 0), 0);
+        let avgCap = total === 0 ? 0 : Math.round(totalCap / total);
+        let uniqueLocs = [...new Set(eventsData.map(e => e.location))].length;
+        $('#report-total-events').text(total);
+        $('#completion-rate').text(completionRate + '%');
+        $('#avg-capacity').text(avgCap);
+        $('#unique-locations').text(uniqueLocs);
+
+        let locMap = new Map();
+        eventsData.forEach(ev => {
+            let loc = ev.location;
+            if(!locMap.has(loc)) locMap.set(loc, { count: 0, capacity: 0 });
+            let entry = locMap.get(loc);
+            entry.count += 1;
+            entry.capacity += parseInt(ev.capacity) || 0;
+        });
+        let locHtml = '';
+        for(let [loc, data] of locMap.entries()) {
+            locHtml += `<tr><td>${loc}</td><td>${data.count}</td><td>${data.capacity}</td></tr>`;
+        }
+        if(locHtml === '') locHtml = '<tr><td colspan="3">No data</td></tr>';
+        $('#location-tbody').html(locHtml);
+    }
+
+    function renderAll() {
+        renderDashboard();
+        let searchVal = $('#searchEvents').val() || '';
+        renderEventsTable(searchVal);
+        renderReports();
+    }
+
+    function addEvent(event) {
+        let newId = eventsData.length > 0 ? Math.max(...eventsData.map(e => e.id)) + 1 : 1;
+        let newEvent = {
+            id: newId,
+            name: event.name,
+            date: event.date,
+            location: event.location,
+            capacity: parseInt(event.capacity) || 0,
+            status: event.status
+        };
+        eventsData.push(newEvent);
+        saveToLocal();
+        renderAll();
+        showToast("Event added successfully");
+    }
+
+    function updateEvent(id, updated) {
+        let index = eventsData.findIndex(e => e.id == id);
+        if(index !== -1) {
+            eventsData[index] = { ...eventsData[index], ...updated };
+            saveToLocal();
+            renderAll();
+            showToast("Event updated");
+        }
+    }
+
+    function deleteEvent(id) {
+        if(confirm("Delete this event?")) {
+            eventsData = eventsData.filter(e => e.id != id);
+            saveToLocal();
+            renderAll();
+            showToast("Event deleted");
+        }
+    }
+
+    function openModal(editId = null) {
+        if(editId) {
+            let ev = eventsData.find(e => e.id == editId);
+            if(ev) {
+                $('#modalTitle').text('Edit Event');
+                $('#eventId').val(ev.id);
+                $('#eventName').val(ev.name);
+                $('#eventDate').val(ev.date);
+                $('#eventLocation').val(ev.location);
+                $('#eventCapacity').val(ev.capacity);
+                $('#eventStatus').val(ev.status);
+                currentEditId = ev.id;
+            }
+        } else {
+            $('#modalTitle').text('Add Event');
+            $('#eventId').val('');
+            $('#eventName').val('');
+            $('#eventDate').val('');
+            $('#eventLocation').val('');
+            $('#eventCapacity').val('');
+            $('#eventStatus').val('Upcoming');
+            currentEditId = null;
+        }
+        $('#eventModal').css('display', 'flex');
+    }
+
+    function closeModal() {
+        $('#eventModal').css('display', 'none');
+        currentEditId = null;
+    }
+
+    function saveModal() {
+        let name = $('#eventName').val().trim();
+        let date = $('#eventDate').val();
+        let location = $('#eventLocation').val().trim();
+        let capacity = $('#eventCapacity').val();
+        let status = $('#eventStatus').val();
+        if(!name || !date || !location) {
+            showToast("Please fill name, date and location");
+            return;
+        }
+        if(capacity && (isNaN(capacity) || parseInt(capacity) < 0)) {
+            showToast("Capacity must be a positive number");
+            return;
+        }
+        let eventData = {
+            name: name,
+            date: date,
+            location: location,
+            capacity: parseInt(capacity) || 0,
+            status: status
+        };
+        if(currentEditId) {
+            updateEvent(currentEditId, eventData);
+        } else {
+            addEvent(eventData);
+        }
+        closeModal();
+    }
+
+    $(document).ready(function() {
+        loadInitialData();
+
+        $('.nav-link').on('click', function() {
+            let pageId = $(this).data('page');
+            $('.nav-link').removeClass('active');
+            $(this).addClass('active');
+            $('.page').removeClass('active-page');
+            $('#' + pageId + '-page').addClass('active-page');
+            if(pageId === 'events') renderEventsTable($('#searchEvents').val() || '');
+            if(pageId === 'reports') renderReports();
+            if(pageId === 'dashboard') renderDashboard();
+        });
+
+        $(document).on('click', '.edit', function() {
+            let id = parseInt($(this).data('id'));
+            openModal(id);
+        });
+
+        $(document).on('click', '.delete', function() {
+            let id = parseInt($(this).data('id'));
+            deleteEvent(id);
+        });
+
+        $('#openAddEventModal').on('click', function() {
+            openModal();
+        });
+
+        $('#closeModalBtn, .modal').on('click', function(e) {
+            if(e.target === this) closeModal();
+        });
+        $('#saveEventBtn').on('click', saveModal);
+
+        $('#searchEvents').on('keyup', function() {
+            renderEventsTable($(this).val());
+        });
+    });
+</script>
+</body>
+</html>

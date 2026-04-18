@@ -1,0 +1,9 @@
+{
+    "events": [
+        { "id": 1, "name": "Tech Conference 2026", "date": "2026-05-15", "location": "Convention Hall", "capacity": 350, "status": "Upcoming" },
+        { "id": 2, "name": "AI Summit", "date": "2026-06-10", "location": "Innovation Hub", "capacity": 200, "status": "Upcoming" },
+        { "id": 3, "name": "Design Workshop", "date": "2026-04-10", "location": "Studio 5", "capacity": 50, "status": "Completed" },
+        { "id": 4, "name": "Startup Meetup", "date": "2026-04-25", "location": "Downtown Loft", "capacity": 120, "status": "Ongoing" },
+        { "id": 5, "name": "Charity Gala", "date": "2026-07-01", "location": "Grand Hotel", "capacity": 400, "status": "Upcoming" }
+    ]
+}
